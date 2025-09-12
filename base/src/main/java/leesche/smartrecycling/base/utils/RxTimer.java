@@ -1,16 +1,9 @@
 package leesche.smartrecycling.base.utils;
 
 import android.annotation.SuppressLint;
-import android.os.Bundle;
-import android.os.SystemClock;
 import android.view.View;
 import android.widget.TextView;
 
-import com.leesche.logger.Logger;
-
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -18,6 +11,7 @@ import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
+import lombok.Getter;
 
 
 public class RxTimer {
@@ -25,6 +19,7 @@ public class RxTimer {
     private TextView mTimeTv;
     private long playRecordTime;
     private long answerTime = 10 * 60;
+    @Getter
     private Disposable mDDisposable;
     private String flag;
     private static RxTimer rxTimer;

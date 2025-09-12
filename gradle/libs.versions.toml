@@ -7,6 +7,7 @@ appcompat = "1.6.1"
 material = "1.10.0"
 core = "8.7.0"
 serialport = "2.1.1"
+flexbox = "3.0.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -16,6 +17,7 @@ appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "a
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 core = { group = "com.faceunity", name = "core", version.ref = "core" }
 serialport = { group = "io.github.xmaihh", name = "serialport", version.ref = "serialport" }
+flexbox = { group = "com.google.android.flexbox", name = "flexbox", version.ref = "flexbox" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

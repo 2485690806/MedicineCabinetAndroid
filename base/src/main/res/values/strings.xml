@@ -6,4 +6,9 @@
     <string name="data_parse_error">Data from sever \n parsing exception</string>
     <string name="user_not_exist">User does not exists</string>
     <string name="request_error">An error occurred \n in request server</string>
+
+
+    <string name="app_downloading" translatable="false">Downloading Update…</string>
+    <string name="app_downloaded" translatable="false">Update Ready for Installation</string>
+
 </resources>

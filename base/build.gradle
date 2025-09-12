@@ -34,7 +34,7 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
     greendao {
-        schemaVersion 13
+        schemaVersion 14
         daoPackage 'leesche.smartrecycling.base.dao'
         targetGenDir 'src/main/java'
     }
@@ -66,7 +66,7 @@ dependencies {
     implementation files('libs\\20220124ZtlApi.jar')
     implementation files('libs\\usdk_v2024112602.jar')
 //    implementation files('libs\\POSSDKForAndroid2072.jar')
-//    implementation files('libs\\pldroid-player-2.2.0.jar')
+    implementation files('libs\\pldroid-player-2.2.0.jar')
     testImplementation 'junit:junit:4.12'
 //    androidTestImplementation 'androidx.test.ext:junit:1.1.1'
 //    androidTestImplementation 'androidx.test.espresso:espresso-core:3.2.0'
@@ -125,7 +125,14 @@ dependencies {
     api "androidx.exifinterface:exifinterface:1.3.3"
     api 'com.arthenica:ffmpeg-kit-video:6.0-2'
 
+    implementation 'org.apache.commons:commons-lang3:3.14.0' // 添加这行
 
+    implementation 'com.google.android.flexbox:flexbox:3.0.0'
+    //长连接工具
+    implementation 'org.java-websocket:Java-WebSocket:1.5.3'
+
+    // 轮播图
+    implementation 'com.bigkoo:ConvenientBanner:2.1.4'
 //    //相芯美颜
 //    implementation 'com.faceunity:model:8.7.0'
 //    implementation 'com.faceunity:core:8.7.0'

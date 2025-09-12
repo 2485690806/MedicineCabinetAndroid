@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.leesche.smartrecycling">
+    package="com.ycmachine.smartdevice">
+
 
     <!-- 添加相机权限 -->
     <uses-permission android:name="android.permission.CAMERA" />
@@ -9,20 +10,20 @@
     <uses-feature android:name="android.hardware.camera.autofocus" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
     <uses-permission android:name="android.permission.SET_TIME_ZONE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
-        tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- 部分串口库需要的特殊权限 -->
     <uses-permission android:name="android.permission.ACCESS_SERIAL_PORT"/>
-    <queries>
-        <package android:name="com.leesche.hkcommonservice" />
-        <intent>
-            <action android:name="android.intent.action.com.leesche.hkcommonservice.remoteservice" />
-        </intent>
-    </queries>
+<!--    <queries>-->
+<!--        <package android:name="com.ycmachine.hkcommonservice" />-->
+<!--        <intent>-->
+<!--            <action android:name="android.intent.action.com.leesche.hkcommonservice.remoteservice" />-->
+<!--        </intent>-->
+<!--    </queries>-->
 
 
     <uses-feature
@@ -56,10 +57,11 @@
             android:name="org.apache.http.legacy"
             android:required="false" />
         <activity
-            android:name=".activity.YPGActivity"
+            android:name=".activity.TestMedPointWithRetrofit"
             android:exported="true"
             android:label="@string/app_name"
-            android:launchMode="singleTask">
+            android:launchMode="singleTask"
+            tools:ignore="MissingClass">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <action android:name="android.intent.action.VIEW" />
@@ -76,7 +78,7 @@
             android:exported="true"
             android:process=":daemon_service">
             <intent-filter>
-                <action android:name="com.leesche.smartrecycling.service" />
+                <action android:name="com.ycmachine.smartdevice.service" />
             </intent-filter>
         </service>
         <receiver
@@ -110,6 +112,15 @@
 
         <activity
             android:name=".activity.CameraActivity"
+            android:exported="false"
+            tools:node="merge">
+            <intent-filter tools:node="remove">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".activity.YPGActivity"
             android:exported="false"
             tools:node="merge">
             <intent-filter tools:node="remove">

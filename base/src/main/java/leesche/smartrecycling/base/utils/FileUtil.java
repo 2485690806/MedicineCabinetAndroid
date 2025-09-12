@@ -17,6 +17,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +27,26 @@ import java.util.zip.ZipOutputStream;
 import leesche.smartrecycling.base.common.Constants;
 
 public class FileUtil {
+    /**
+     * 输入流复制到目标文件
+     */
+    public static void copyStream(InputStream inputStream, File destFile) throws Exception {
+        if (inputStream == null || destFile == null) {
+            throw new IllegalArgumentException("InputStream or destFile is null");
+        }
 
+        OutputStream outputStream = new FileOutputStream(destFile);
+        byte[] buffer = new byte[1024 * 4];
+        int len;
+        while ((len = inputStream.read(buffer)) != -1) {
+            outputStream.write(buffer, 0, len);
+        }
+
+        // 关闭流
+        outputStream.flush();
+        outputStream.close();
+        inputStream.close();
+    }
     /**
      * 创建文件夹
      *

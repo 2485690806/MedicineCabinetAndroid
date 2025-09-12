@@ -193,7 +193,7 @@ public class DeviceUtil {
      * 重启APP
      */
     public static void restartLauncherApp() {
-        AppUtil.openAppToPackgeName("com.leesche.smartrecycling");
+        AppUtil.openAppToPackgeName("com.ycmachine.smartdevice");
         android.os.Process.killProcess(android.os.Process.myPid());
     }
 
@@ -289,7 +289,7 @@ public class DeviceUtil {
 
     public static boolean isOldRom() {
         String packageName = getLauncherPackageName(DevContext.getInstance().getContext());
-        if ("com.leesche.smartrecycling".equals(packageName)) {
+        if ("com.ycmachine.smartdevice".equals(packageName)) {
             return false;
         }
         if ("ZC-328".equals(Build.MODEL)) {

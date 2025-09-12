@@ -21,7 +21,7 @@ public class BaseApplication extends Application {
         super.onCreate();
         String processName = getProcessName(this, android.os.Process.myPid());
         if (processName != null) {
-            boolean defaultProcess = processName.equals("com.leesche.smartrecycling")
+            boolean defaultProcess = processName.equals("com.ycmachine.smartdevice")
                     || processName.equals("leesche.smartrecycling.assistant");
             if (!defaultProcess) {
                 return;

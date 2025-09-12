@@ -11,6 +11,7 @@ public class EventType {
         int GET_DEVICE_INFO = SNAP_CAMERA_NUM + 1;
         int PROCESS_WEBSOCKET_MSG = GET_DEVICE_INFO + 1;
         int HEAT_STATUS = PROCESS_WEBSOCKET_MSG + 1;
+        int USER_HINT_INFO = HEAT_STATUS + 1;
     }
 
 

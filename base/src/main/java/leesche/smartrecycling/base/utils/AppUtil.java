@@ -168,7 +168,7 @@ public class AppUtil {
     public static void rollBackVersion() {
         new Thread() {
             public void run() {
-                if (DevContext.getInstance().getDevStrategy().exeRootCmdSilent("pm uninstall -k com.leesche.smartrecycling") == 0) {
+                if (DevContext.getInstance().getDevStrategy().exeRootCmdSilent("pm uninstall -k com.ycmachine.smartdevice") == 0) {
                     DevContext.getInstance().getDevStrategy().exeRootCmdSilent("pm install -r " + Constants.APK_CACHE_DIR);
                     DeviceUtil.restartLauncherApp();
                 }

@@ -11,7 +11,6 @@ import java.io.File;
 import java.io.IOException;
 
 import leesche.smartrecycling.base.common.Constants;
-import leesche.smartrecycling.base.utils.DeviceSetting;
 import leesche.smartrecycling.base.utils.FileUtil;
 
 public class GreenDaoContext  extends ContextWrapper {
@@ -31,7 +30,7 @@ public class GreenDaoContext  extends ContextWrapper {
      */
     @Override
     public File getDatabasePath(String dbName) {
-        String mainDir = Constants.SDCARD_DIR + File.separator + "greenDao";
+        String mainDir = Constants.SDCARD_DIR + File.separator + "ycMachineDatabase";
         FileUtil.createDir(mainDir);
         String dbDir = mainDir + File.separator;
         FileUtil.createDir(dbDir);
