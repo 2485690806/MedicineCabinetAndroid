@@ -12,6 +12,8 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.view.View;
@@ -24,12 +26,14 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.alibaba.fastjson.JSON;
 import com.bigkoo.convenientbanner.ConvenientBanner;
 import com.bigkoo.convenientbanner.holder.CBViewHolderCreator;
 import com.bigkoo.convenientbanner.holder.Holder;
 import com.google.android.flexbox.FlexboxLayout;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.leesche.logger.Logger;
 import com.ycmachine.smartdevice.R;
@@ -38,8 +42,6 @@ import com.ycmachine.smartdevice.network.net.TCPAsyncNetUtils;
 import com.ycmachine.smartdevice.network.socket.MyWebSocketClient;
 import com.ycmachine.smartdevice.utils.DeviceIdUtil;
 
-import com.google.gson.JsonArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
@@ -67,7 +69,7 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
     int baudrate = 9600;
 
     String storeId;
-    int Time = 10;
+    int Time = 100;
 
     public static MyWebSocketClient webSocketClient;
     protected Button mCameraChange, mCameraChange2;
@@ -84,13 +86,28 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
     View viewStart;
 
     @BindView(R2.id.tvTimer)
-    TextView  tvTimer;
+    TextView tvTimer;
 
     @BindView(R2.id.mainlinearLayout)
     LinearLayout mainlinearLayout;
 
+    //连续点击5次进入设备设置
+    private final int DEVICE_CLICK_NUM = 5;
+    //点击时间间隔3秒
+    private final int DEVICE_CLICK_INTERVER_TIME = 1500;
+    //上一次的点击时间
+    private long DEVICE_lastClickTime = 0;
+    //记录点击次数
+    private int DEVICE_clickNum = 0;
+
     private static final int REQUEST_CODE_SELECT_MEDIA = 100;
     private List<LocalVImageHolderView> bannerHolders = new ArrayList<>();
+
+    @Override
+    protected void onDestroy() {
+        cIdleBanner.stopTurning();
+        super.onDestroy();
+    }
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -164,14 +181,13 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
         if (!path.equals("none"))
             this.path = path;
 
-        this.getPath();
+//        this.getPath();
     }
 
     @Override
     public int initLayout() {
         return R.layout.activity_screenless_device_setting;
     }
-
 
 
     @Override
@@ -190,6 +206,14 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
     }
 
     private void setPages() {
+        LinearLayoutManager layoutManager = new LinearLayoutManager(this,
+                LinearLayoutManager.HORIZONTAL, false) {
+            @Override
+            public boolean canScrollHorizontally() {
+                return false;
+            }
+        };
+        cIdleBanner.setLayoutManager(layoutManager);
         cIdleBanner.setPages(new CBViewHolderCreator() {
             @Override
             public Holder createHolder(View itemView) {
@@ -220,7 +244,6 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
             }
         }, time);
     }
-
 
 
     public void getPath() {
@@ -308,16 +331,16 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
 //                            CoinSerialManage.getInstance().open(path);//打开串口
 //                            CoinSerialManage.getInstance().send(cmd);// 开锁
 
-        try {
-            serialHelper.open();
-        } catch (IOException e) {
+                            try {
+                                serialHelper.open();
+                            } catch (IOException e) {
 
-        }
-        serialHelper.sendHex(cmd);  // 发送Hex
+                            }
+                            serialHelper.sendHex(cmd);  // 发送Hex
                         } catch (Exception e) {
 
                         }
-                        text_gallery.setText("发送："+cmd);
+                        text_gallery.setText("发送：" + cmd);
 //                        handlerGetStatus.removeCallbacks(runnableGetStatus);
 //                        handlerGetStatus.postDelayed(runnableGetStatus, 5000);
 
@@ -340,7 +363,7 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
         @Override
         public void run() {
 
-            if (startNum > 10) {
+            if (startNum > 60) {
                 handlerGetStatus2.removeCallbacks(runnableGetStatus2);
                 return;
             }
@@ -374,17 +397,17 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
                 cmd = "0105" + s + "030200000000000000000000000000" + end + start;
             }
 
-            text_gallery.setText("发送："+cmd);
+            text_gallery.setText("发送：" + cmd);
             Logger.d("onClick: " + cmd);
 //            CoinSerialManage.getInstance().open(path);//打开串口
 //            CoinSerialManage.getInstance().send(cmd);// 开锁
 
-        try {
-            serialHelper.open();
-        } catch (IOException e) {
+            try {
+                serialHelper.open();
+            } catch (IOException e) {
 
-        }
-        serialHelper.sendHex(cmd);  // 发送Hex
+            }
+            serialHelper.sendHex(cmd);  // 发送Hex
 
 
             startNum++;
@@ -394,11 +417,12 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
         }
     };
 
-   public void stopTimer(View view){
+    public void stopTimer(View view) {
 
-       RxTimer.getInstance().stop();
-   }
-    public void startTimer(View view){
+        RxTimer.getInstance().stop();
+    }
+
+    public void startTimer(View view) {
 
         RxTimer.getInstance().start(tvTimer, Time, "ManagerLogin", this);
     }
@@ -424,8 +448,8 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
     public void CoinReadData(byte[] bytes) {
 //        Logger.i("硬币串口回调", Arrays.toString(bytes));
         String result = toHexString(bytes);
-        text_result.setText("响应："+result);
-        if(result.startsWith("0007")){
+        text_result.setText("响应：" + result);
+        if (result.startsWith("0007")) {
 
             // 提取 "3A"（从索引4开始，取2位）
             String hex1 = result.substring(4, 6);
@@ -435,7 +459,7 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
             String hex2 = result.substring(6, 8);
             int temp = Integer.parseInt(hex2, 16);
 
-            text_temp.setText("当前温度："+rh+"湿度："+temp);
+            text_temp.setText("当前温度：" + rh + "湿度：" + temp);
 
 //            String url4 = "/cashier/setRhTemp?deviceNum=" + storeId+"&rh="+rh+"&temp="+temp;
 //            // 从本地查询该条码是否存在
@@ -443,7 +467,7 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
 //                Logger.d("run: " + response);
 //            });
 
-            String url4 = "/cashier/setRhTempData?deviceNum=" + storeId+"&data="+result;
+            String url4 = "/cashier/setRhTempData?deviceNum=" + storeId + "&data=" + result;
             // 从本地查询该条码是否存在
             TCPAsyncNetUtils.get(url4, response -> {
                 Logger.d("run: " + response);
@@ -452,6 +476,7 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
         }
 
     }
+
     public static String toHexString(byte[] inBytArr) {
         StringBuilder strBuilder = new StringBuilder();
         int j = inBytArr.length;
@@ -472,7 +497,6 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
         if (v.getId() == R.id.btn_camera_change2) {
             startNum = 0;
             handlerGetStatus2.postDelayed(runnableGetStatus2, 3000);
-            RxTimer.getInstance().start(tvTimer, Time, "ManagerLogin", this);
 
         }
 
@@ -484,12 +508,12 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
         displayIdleBanner(true);
     }
 
-    public void fullScreenAdvertisement(View view){
+    public void fullScreenAdvertisement(View view) {
         RxTimer.getInstance().stop();
         displayIdleBanner(true);
     }
 
-    public void reStartTime(View view){
+    public void reStartTime(View view) {
         RxTimer.getInstance().resetCurrentTimer(true);
     }
 
@@ -499,7 +523,27 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
             RxTimer.getInstance().resetCurrentTimer(true);
         }
         if (view.getId() == R.id.viewStart) {
-            displayIdleBanner(false);
+
+            //点击的间隔时间不能超过5秒
+            long currentClickTime = SystemClock.uptimeMillis();
+            if (currentClickTime - DEVICE_lastClickTime <= DEVICE_CLICK_INTERVER_TIME
+                    || DEVICE_lastClickTime == 0) {
+                DEVICE_lastClickTime = currentClickTime;
+                DEVICE_clickNum = DEVICE_clickNum + 1;
+            } else {
+                //超过5秒的间隔
+                //重新计数 从1开始
+                DEVICE_clickNum = 1;
+                DEVICE_lastClickTime = 0;
+                return;
+            }
+            if (DEVICE_clickNum == DEVICE_CLICK_NUM) {
+                //重新计数
+                DEVICE_clickNum = 0;
+                DEVICE_lastClickTime = 0;
+                /*实现点击多次后的事件*/
+                displayIdleBanner(false);
+            }
         }
     }
 
@@ -550,7 +594,7 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
                             Logger.i("FileSelect. 真实路径：" + realPath);
                             selectedUris.add(realPath);
                         } else {
-                            Logger.e("FileSelect. 路径转换失败"+realPath+"，Content URI：" + contentUri);
+                            Logger.e("FileSelect. 路径转换失败" + realPath + "，Content URI：" + contentUri);
                         }
                     }
                 }
@@ -567,7 +611,7 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
                 String realPath = UriToPathUtil.getRealPathFromUri(this, contentUri);
 
                 if (!TextUtils.isEmpty(realPath)) {
-                    Logger.i("FileSelect",  ". 真实路径：" + realPath);
+                    Logger.i("FileSelect", ". 真实路径：" + realPath);
                     selectedUris.add(realPath);
                 } else {
                     Logger.e("FileSelect", ". 路径转换失败，Content URI：" + contentUri);
@@ -585,16 +629,17 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
                 // 将JSONObject添加到JSONArray
                 jsonArray.add(jsonObject);
             }
-            LocalConfigManager.getInstance().parseAdJsonToDisplay(jsonArray,true);
+            LocalConfigManager.getInstance().parseAdJsonToDisplay(jsonArray, true);
 
 
-            Logger.i("111"+ JSON.toJSONString(LocalConfigManager.getInstance().getIdleBannerList()));
+            Logger.i("111" + JSON.toJSONString(LocalConfigManager.getInstance().getIdleBannerList()));
             setPages();
 
             // 显示选择结果
             showSelectedResult(selectedUris);
         }
     }
+
     /**
      * 显示选中的媒体文件信息
      */
@@ -619,6 +664,7 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
         }
         displayIdleBanner(false);
     }
+
     private void displayIdleBanner(boolean isIdle) {
         viewStart.setVisibility(isIdle ? View.VISIBLE : View.GONE);
         if (isIdle) {
@@ -634,6 +680,11 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
             }
         }
     }
+
+    public void toSetting(View view) {
+        startActivity(new Intent(Settings.ACTION_SETTINGS));
+    }
+
     /*
      * 创建一个按钮监听器类, 作用是点击按钮后改变按钮的名字
      */
@@ -680,18 +731,18 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
                 } else {
                     cmd = "0105" + s + "030200000000000000000000000000" + end + start;
                 }
-                text_gallery.setText("发送："+cmd);
+                text_gallery.setText("发送：" + cmd);
                 Logger.d("onClick: " + cmd);
 
 //                CoinSerialManage.getInstance().open(path);//打开串口
 //                CoinSerialManage.getInstance().send(cmd);// 开锁
 
-        try {
-            serialHelper.open();
-        } catch (IOException e) {
+                try {
+                    serialHelper.open();
+                } catch (IOException e) {
 
-        }
-        serialHelper.sendHex(cmd);  // 发送Hex
+                }
+                serialHelper.sendHex(cmd);  // 发送Hex
             } catch (Exception e) {
                 Logger.v(String.valueOf(e));
 
@@ -743,6 +794,7 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
         GuangMu = true;
         text_status.setText("有光幕模式");
     }
+
     private void showInputDialog() {
         /*@setView 装入一个EditView
          */
@@ -811,7 +863,7 @@ public class AcitivityScreenLessDeviceSetting extends BaseActivity implements On
 
     public void readTemp(View view) {
         String cmd = "0107000000000000000000000000000000009229";
-        text_gallery.setText("发送："+cmd);
+        text_gallery.setText("发送：" + cmd);
 //        CoinSerialManage.getInstance().open(path);//打开串口
 //        CoinSerialManage.getInstance().send(cmd);// 开锁
 

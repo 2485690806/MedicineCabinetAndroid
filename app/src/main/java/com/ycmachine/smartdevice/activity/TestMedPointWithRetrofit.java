@@ -4,10 +4,12 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.Button;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.leesche.logger.Logger;
 import com.ycmachine.smartdevice.R;
 import com.ycmachine.smartdevice.network.api.OkHttpProvider;
 import com.ycmachine.smartdevice.network.api.ResponseHandler;
@@ -45,6 +47,7 @@ public class TestMedPointWithRetrofit extends AppCompatActivity {
 
     // UI控件
     private TextView tvLog;
+    private ScrollView scView;
     private Button btnBagCollection; // 袋子收集按钮（需依赖bagId，初始置灰）
 
     // 关键数据（跨方法共享）
@@ -81,6 +84,7 @@ public class TestMedPointWithRetrofit extends AppCompatActivity {
         findViewById(R.id.btn_authentication).setOnClickListener(v -> testAuthentication());
         findViewById(R.id.btn_bag_management).setOnClickListener(v -> testBagManagement());
         btnBagCollection = findViewById(R.id.btn_bag_collection);
+        scView = findViewById(R.id.sc_view);
         btnBagCollection.setOnClickListener(v -> testBagCollection(bagId));
         findViewById(R.id.btn_prescription_drop).setOnClickListener(v -> testPrescriptionDropOff());
         findViewById(R.id.btn_machine_event).setOnClickListener(v -> testMachineEvents());
@@ -126,10 +130,12 @@ public class TestMedPointWithRetrofit extends AppCompatActivity {
      * 追加日志到UI（必须在主线程执行）
      */
     private void appendLog(String content) {
+        Logger.i(content);
         mainHandler.post(() -> {
             tvLog.append(content);
             // 自动滚动到最底部（显示最新日志）
-            tvLog.post(() -> tvLog.scrollTo(0, tvLog.getBottom()));
+            scView.fullScroll(ScrollView.FOCUS_DOWN);
+//            tvLog.post(() -> tvLog.scrollTo(0, tvLog.getBottom()));
         });
     }
 

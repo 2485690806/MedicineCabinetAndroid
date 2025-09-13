@@ -83,6 +83,7 @@
 
     <!-- 右侧：黑色背景+绿色字体的日志显示区（带滚动） -->
     <ScrollView
+        android:id="@+id/sc_view"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_marginStart="10dp"
